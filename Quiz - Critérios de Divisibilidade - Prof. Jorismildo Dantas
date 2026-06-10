@@ -1,0 +1,1111 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz SAEB - Divisibilidade</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a6e, #00c9a7);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 30px 20px;
+      color: #222;
+    }
+
+    .quiz-container {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 30px;
+      padding: 35px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-container::before {
+      content: "÷ 2 3 5";
+      position: absolute;
+      top: -30px;
+      right: -10px;
+      font-size: 100px;
+      font-weight: 900;
+      color: rgba(26, 26, 110, 0.06);
+      transform: rotate(-8deg);
+      pointer-events: none;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header h1 {
+      font-size: 2.1rem;
+      background: linear-gradient(135deg, #1a1a6e, #00c9a7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: #555;
+      font-size: 1rem;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .badge.blue {
+      background: linear-gradient(135deg, #1a1a6e, #4b3ff2);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(26, 26, 110, 0.3);
+    }
+
+    .badge.gold {
+      background: linear-gradient(135deg, #ffcc00, #ff8a00);
+      color: #3b2500;
+      box-shadow: 0 5px 14px rgba(255, 138, 0, 0.3);
+    }
+
+    .badge.green {
+      background: linear-gradient(135deg, #00c9a7, #00875a);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(0, 201, 167, 0.3);
+    }
+
+    /* ── TOP INFO ── */
+    .top-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .counter,
+    .score {
+      background: #f1f3ff;
+      color: #1a1a6e;
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .score {
+      background: linear-gradient(135deg, #e8fff8, #d0fff4);
+      color: #006b50;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-area {
+      width: 100%;
+      background: #e7e9ff;
+      height: 13px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1a1a6e, #00c9a7);
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    /* ── QUESTION BOX ── */
+    .question-box {
+      background: linear-gradient(135deg, #f4f5ff, #eafff9);
+      border: 3px solid #c5c0ff;
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+
+    .question-label {
+      display: inline-block;
+      background: #1a1a6e;
+      color: #fff;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .question-context {
+      background: #fff8e6;
+      border-left: 5px solid #ffaa00;
+      border-radius: 0 16px 16px 0;
+      padding: 14px 18px;
+      font-size: 1rem;
+      color: #444;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      font-style: italic;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1a1a6e;
+      line-height: 1.45;
+    }
+
+    /* ── OPTIONS ── */
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .option {
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px 20px;
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      border: 3px solid #e0e0f0;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+
+    .option:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.15);
+      border-color: #9b8cff;
+      background: #f7f5ff;
+    }
+
+    .option-letter {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a1a6e, #4b3ff2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .option.correct {
+      background: linear-gradient(135deg, #27e37f, #00c9a7);
+      color: #fff;
+      border-color: #0ba96f;
+      animation: pulse 0.45s ease;
+    }
+
+    .option.correct .option-letter {
+      background: rgba(255, 255, 255, 0.3);
+      color: #fff;
+    }
+
+    .option.wrong {
+      background: linear-gradient(135deg, #ff5c7a, #ff8a8a);
+      color: #fff;
+      border-color: #e63855;
+      animation: shake 0.4s ease;
+    }
+
+    .option.wrong .option-letter {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .option.disabled {
+      pointer-events: none;
+    }
+
+    .option.show-correct {
+      opacity: 0.55;
+    }
+
+    /* ── FEEDBACK ── */
+    .feedback {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      min-height: 30px;
+      margin-bottom: 6px;
+    }
+
+    .feedback.good { color: #079b63; }
+    .feedback.bad  { color: #d62845; }
+
+    /* ── TIP ── */
+    .tip {
+      background: #fff7d6;
+      color: #5c4300;
+      border-radius: 18px;
+      padding: 13px 18px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-left: 6px solid #ffcc00;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    /* ── RESULT SCREEN ── */
+    .result {
+      display: none;
+      padding: 10px 0;
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .result-header h2 {
+      font-size: 2rem;
+      color: #1a1a6e;
+      margin-bottom: 10px;
+    }
+
+    .final-score-box {
+      display: inline-block;
+      background: linear-gradient(135deg, #1a1a6e, #4b3ff2);
+      color: #fff;
+      border-radius: 24px;
+      padding: 20px 40px;
+      margin: 12px 0;
+    }
+
+    .final-score-box .number {
+      font-size: 3.5rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .final-score-box .label {
+      font-size: 0.95rem;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .performance-bar-area {
+      background: #e7e9ff;
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+      margin: 20px 0 10px;
+    }
+
+    .performance-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1a1a6e, #00c9a7);
+      transition: width 1s ease;
+    }
+
+    .result-message {
+      text-align: center;
+      font-size: 1.1rem;
+      color: #444;
+      margin-bottom: 28px;
+      line-height: 1.55;
+    }
+
+    .restart-btn {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 35px;
+      padding: 14px 36px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1a1a6e, #00c9a7);
+      color: white;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(26, 26, 110, 0.35);
+      transition: transform 0.2s;
+      border: none;
+    }
+
+    .restart-btn:hover { transform: scale(1.06); }
+
+    /* ── GABARITO ── */
+    .gabarito-section {
+      margin-top: 10px;
+    }
+
+    .gabarito-title {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #1a1a6e;
+      margin-bottom: 6px;
+    }
+
+    .gabarito-subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .gabarito-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .gabarito-card {
+      border-radius: 18px;
+      padding: 16px;
+      border: 2px solid #e0e0f0;
+      background: #fafbff;
+    }
+
+    .gabarito-card.acerto {
+      border-color: #00c9a7;
+      background: linear-gradient(135deg, #f0fffb, #e0fff7);
+    }
+
+    .gabarito-card.erro {
+      border-color: #ff5c7a;
+      background: linear-gradient(135deg, #fff5f7, #ffe8ec);
+    }
+
+    .gabarito-card .g-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #888;
+      margin-bottom: 5px;
+    }
+
+    .gabarito-card .g-question {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .gabarito-card .g-answer-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .g-tag {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .g-tag.certa {
+      background: #00c9a7;
+      color: #fff;
+    }
+
+    .g-tag.errada {
+      background: #ff5c7a;
+      color: #fff;
+    }
+
+    .g-tag.gabarito {
+      background: #1a1a6e;
+      color: #fff;
+    }
+
+    .g-divider {
+      border: none;
+      border-top: 2px dashed #d0d0e8;
+      margin: 24px 0;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes shake {
+      0%   { transform: translateX(0); }
+      25%  { transform: translateX(-7px); }
+      50%  { transform: translateX(7px); }
+      75%  { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes pulse {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .quiz-container { padding: 22px; }
+      .header h1 { font-size: 1.6rem; }
+      .question-text { font-size: 1.05rem; }
+      .options { grid-template-columns: 1fr; }
+      .option { min-height: 65px; }
+      .final-score-box .number { font-size: 2.8rem; }
+      .gabarito-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+<main class="quiz-container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <h1>Quiz de Matemática</h1>
+    <p>Critérios de Divisibilidade por 2, 3 e 5 — Estilo SAEB</p>
+    <div class="badge-row">
+      <span class="badge blue">6º Ano</span>
+      <span class="badge gold">30 Questões</span>
+      <span class="badge green">Divisibilidade</span>
+    </div>
+  </header>
+
+  <!-- QUIZ SECTION -->
+  <section id="quizSection">
+    <div class="top-info">
+      <div class="counter" id="counter">Questão 1 de 30</div>
+      <div class="score" id="score">✔ Pontos: 0</div>
+    </div>
+
+    <div class="progress-area">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="question-box">
+      <span class="question-label" id="questionLabel">QUESTÃO 01</span>
+      <div class="question-context" id="questionContext"></div>
+      <div class="question-text" id="questionText">Carregando...</div>
+    </div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="tip">
+      📌 <strong>Lembre-se:</strong> divisível por <strong>2</strong> → termina em algarismo par &nbsp;|&nbsp;
+      divisível por <strong>3</strong> → soma dos algarismos é múltipla de 3 &nbsp;|&nbsp;
+      divisível por <strong>5</strong> → termina em 0 ou 5.
+    </div>
+  </section>
+
+  <!-- RESULT SECTION -->
+  <section class="result" id="resultSection">
+
+    <div class="result-header">
+      <h2>🎉 Parabéns, você terminou o quiz!</h2>
+      <div class="final-score-box">
+        <div class="number" id="finalNumber">0/30</div>
+        <div class="label">questões corretas</div>
+      </div>
+      <div class="performance-bar-area">
+        <div class="performance-bar" id="performanceBar" style="width:0%"></div>
+      </div>
+      <p id="resultMessage" class="result-message"></p>
+      <button class="restart-btn" onclick="restartQuiz()">🔄 Jogar novamente</button>
+    </div>
+
+    <!-- GABARITO -->
+    <div class="gabarito-section">
+      <p class="gabarito-title">📋 Gabarito Comentado</p>
+      <p class="gabarito-subtitle">Confira cada questão, sua resposta e a resposta correta.</p>
+      <div class="gabarito-grid" id="gabaritoGrid"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<script>
+/* ═══════════════════════════════════════════
+   BANCO DE QUESTÕES — 30 QUESTÕES SAEB 6º ANO
+   Contextualizadas por divisibilidade (2, 3 e 5)
+═══════════════════════════════════════════ */
+const allQuestions = [
+  {
+    context: "A diretora de uma escola precisa dividir 246 livros igualmente entre turmas, sem que sobre nenhum livro.",
+    question: "Qual critério garante que 246 pode ser dividido igualmente entre 2 turmas?",
+    options: [
+      "A) Porque 246 termina em algarismo par",
+      "B) Porque a soma dos algarismos é múltipla de 5",
+      "C) Porque 246 termina em 5 ou 0",
+      "D) Porque 246 é um número ímpar"
+    ],
+    answer: "A) Porque 246 termina em algarismo par"
+  },
+  {
+    context: "Pedro tem 315 figurinhas e quer distribuí-las em grupos iguais, sem sobrar nenhuma.",
+    question: "Para quais números Pedro pode distribuir igualmente suas figurinhas, segundo os critérios de divisibilidade?",
+    options: [
+      "A) Apenas para 2",
+      "B) Para 3 e 5",
+      "C) Apenas para 5",
+      "D) Para 2 e 3"
+    ],
+    answer: "B) Para 3 e 5"
+  },
+  {
+    context: "Uma fábrica de biscoitos produziu 840 pacotes em um dia. O gerente quer saber se consegue dividi-los em grupos de 2, 3 ou 5 sem sobras.",
+    question: "O número 840 é divisível por:",
+    options: [
+      "A) Apenas por 2 e 5",
+      "B) Apenas por 3",
+      "C) Por 2, 3 e 5",
+      "D) Por 2 e 3, mas não por 5"
+    ],
+    answer: "C) Por 2, 3 e 5"
+  },
+  {
+    context: "Em uma gincana escolar, cada equipe deveria ter o mesmo número de alunos. Havia 135 alunos inscritos.",
+    question: "A coordenadora poderia formar equipes iguais de 3 ou de 5 alunos? Justifique pelo critério correto.",
+    options: [
+      "A) Sim, pois 135 é divisível por 3 e por 5",
+      "B) Não, pois 135 é divisível apenas por 2",
+      "C) Sim, mas apenas por 2",
+      "D) Não, pois 135 é ímpar"
+    ],
+    answer: "A) Sim, pois 135 é divisível por 3 e por 5"
+  },
+  {
+    context: "Uma merendeira preparou 72 porções de bolo para servir nas turmas de forma igual.",
+    question: "A merendeira pode distribuir as 72 porções igualmente entre 3 turmas sem que sobre nenhuma porção?",
+    options: [
+      "A) Não, porque 72 não é divisível por 3",
+      "B) Sim, porque a soma dos algarismos de 72 é 9, múltiplo de 3",
+      "C) Sim, porque 72 termina em número par",
+      "D) Não, porque 72 é divisível apenas por 5"
+    ],
+    answer: "B) Sim, porque a soma dos algarismos de 72 é 9, múltiplo de 3"
+  },
+  {
+    context: "Carlos tem uma coleção de 550 selos. Ele quer colocá-los em álbuns com igual quantidade de selos, sem sobrar nenhum.",
+    question: "Carlos pode colocar igualmente em 2 álbuns? E em 5 álbuns?",
+    options: [
+      "A) Sim para 2, não para 5",
+      "B) Não para 2, sim para 5",
+      "C) Sim para 2 e sim para 5",
+      "D) Não para 2 e não para 5"
+    ],
+    answer: "C) Sim para 2 e sim para 5"
+  },
+  {
+    context: "Uma turma do 6º ano coletou latinhas para reciclagem. Foram coletadas 423 latinhas ao todo.",
+    question: "Usando o critério de divisibilidade por 3, é correto afirmar que 423 pode ser dividido igualmente em 3 partes?",
+    options: [
+      "A) Não, porque 423 é ímpar",
+      "B) Não, porque a soma dos algarismos não é múltipla de 3",
+      "C) Sim, porque a soma dos algarismos de 423 é 9",
+      "D) Sim, porque 423 termina em número par"
+    ],
+    answer: "C) Sim, porque a soma dos algarismos de 423 é 9"
+  },
+  {
+    context: "Joana quer dividir 370 reais entre seus irmãos, sem que sobre dinheiro.",
+    question: "Joana pode dividir igualmente entre 2 irmãos? E entre 5 irmãos?",
+    options: [
+      "A) Sim para 2, não para 5",
+      "B) Sim para 2 e sim para 5",
+      "C) Não para 2, sim para 5",
+      "D) Não para 2 e não para 5"
+    ],
+    answer: "B) Sim para 2 e sim para 5"
+  },
+  {
+    context: "Num supermercado, 1.260 laranjas precisam ser colocadas em bandejas com quantidades iguais.",
+    question: "O número 1.260 é divisível por 2, 3 e 5 ao mesmo tempo?",
+    options: [
+      "A) Não, apenas por 2 e 5",
+      "B) Sim, por 2, 3 e 5",
+      "C) Não, apenas por 3",
+      "D) Sim, mas apenas por 2 e 3"
+    ],
+    answer: "B) Sim, por 2, 3 e 5"
+  },
+  {
+    context: "A professora de Educação Física separou 117 alunos em grupos iguais.",
+    question: "Qual critério de divisibilidade confirma que é possível dividir os 117 alunos em grupos de 3?",
+    options: [
+      "A) 117 termina em número par",
+      "B) 117 termina em 5 ou 0",
+      "C) A soma dos algarismos de 117 é 9, múltiplo de 3",
+      "D) 117 é divisível por 2"
+    ],
+    answer: "C) A soma dos algarismos de 117 é 9, múltiplo de 3"
+  },
+  {
+    context: "Um caminhão transportou 984 caixas de frutas. O dono quer dividir as caixas igualmente entre 2 depósitos.",
+    question: "Isso é possível? Qual critério justifica sua resposta?",
+    options: [
+      "A) Não, pois 984 é ímpar",
+      "B) Sim, pois 984 termina em algarismo par",
+      "C) Sim, pois a soma dos algarismos é múltipla de 5",
+      "D) Não, pois 984 não é divisível por nenhum número"
+    ],
+    answer: "B) Sim, pois 984 termina em algarismo par"
+  },
+  {
+    context: "Um comerciante tem 250 chocolates para distribuir em saquinhos com 5 unidades cada.",
+    question: "É possível distribuir os 250 chocolates completamente? Por quê?",
+    options: [
+      "A) Não, pois 250 não é divisível por 5",
+      "B) Sim, pois 250 termina em 0, sendo divisível por 5",
+      "C) Sim, pois a soma dos algarismos é 7",
+      "D) Não, pois 250 é ímpar"
+    ],
+    answer: "B) Sim, pois 250 termina em 0, sendo divisível por 5"
+  },
+  {
+    context: "Numa biblioteca, 504 livros devem ser distribuídos em prateleiras com igual quantidade. O bibliotecário quer colocar 2, 3 ou 5 livros por prateleira.",
+    question: "Por quais desses números o 504 é divisível?",
+    options: [
+      "A) Apenas por 2",
+      "B) Apenas por 3",
+      "C) Por 2 e 3, mas não por 5",
+      "D) Por 2, 3 e 5"
+    ],
+    answer: "C) Por 2 e 3, mas não por 5"
+  },
+  {
+    context: "Marta separou 875 grãos de milho em grupos iguais para um experimento científico.",
+    question: "Marta pode dividir os 875 grãos em 5 grupos iguais? Qual critério justifica?",
+    options: [
+      "A) Não, pois a soma dos algarismos não é múltipla de 3",
+      "B) Sim, pois 875 termina em 5",
+      "C) Não, pois 875 é par",
+      "D) Sim, pois 875 termina em número par"
+    ],
+    answer: "B) Sim, pois 875 termina em 5"
+  },
+  {
+    context: "Um artesão fez 333 pulseiras para vender. Ele quer colocá-las em caixas com 3 pulseiras cada.",
+    question: "Todas as pulseiras caberão exatamente nas caixas? Como se verifica isso?",
+    options: [
+      "A) Sim, pois 333 termina em número par",
+      "B) Não, pois 333 não é divisível por 3",
+      "C) Sim, pois a soma dos algarismos de 333 é 9, múltipla de 3",
+      "D) Não, pois 333 termina em 3, número ímpar"
+    ],
+    answer: "C) Sim, pois a soma dos algarismos de 333 é 9, múltipla de 3"
+  },
+  {
+    context: "Em uma corrida, os participantes receberam números de 1 a 500. O organizador quer separar os competidores com números divisíveis por 5.",
+    question: "Qual algarismo final caracteriza os números divisíveis por 5?",
+    options: [
+      "A) Apenas 5",
+      "B) 0 ou 5",
+      "C) Apenas 0",
+      "D) Qualquer algarismo par"
+    ],
+    answer: "B) 0 ou 5"
+  },
+  {
+    context: "Lucas precisa verificar se consegue distribuir 738 balas em 2, em 3 ou em 5 sacos iguais.",
+    question: "Para quais números 738 é divisível?",
+    options: [
+      "A) Apenas por 2",
+      "B) Por 2 e 3, mas não por 5",
+      "C) Por 2, 3 e 5",
+      "D) Apenas por 3"
+    ],
+    answer: "B) Por 2 e 3, mas não por 5"
+  },
+  {
+    context: "Ana quer saber quantos algarismos podem completar o número 48_, tornando-o divisível por 3.",
+    question: "Qual algarismo deve substituir o ___ para que 48_ seja divisível por 3?",
+    options: [
+      "A) 0",
+      "B) 4",
+      "C) 3",
+      "D) 1"
+    ],
+    answer: "C) 3"
+  },
+  {
+    context: "Uma fazenda colheu 1.005 caixas de tomate. O fazendeiro quer saber se consegue dividir igualmente entre 3 caminhões ou entre 5 caminhões.",
+    question: "Qual afirmação está correta?",
+    options: [
+      "A) 1.005 é divisível por 3 e por 5",
+      "B) 1.005 é divisível apenas por 2",
+      "C) 1.005 não é divisível por 3 nem por 5",
+      "D) 1.005 é divisível apenas por 3"
+    ],
+    answer: "A) 1.005 é divisível por 3 e por 5"
+  },
+  {
+    context: "Um professor separou 96 alunos para uma atividade em grupos de 2 e depois pensou em grupos de 3.",
+    question: "O número 96 é divisível por 2 e por 3?",
+    options: [
+      "A) Não, somente por 2",
+      "B) Sim, pois 96 é par e a soma dos algarismos é 15, múltiplo de 3",
+      "C) Não, somente por 3",
+      "D) Sim, mas apenas por 2 e 5"
+    ],
+    answer: "B) Sim, pois 96 é par e a soma dos algarismos é 15, múltiplo de 3"
+  },
+  {
+    context: "Numa padaria, 615 pãezinhos foram assados e serão embalados. Se cada embalagem levar 5 pãezinhos, sobrarão pãezinhos?",
+    question: "É possível embalar todos os 615 pãezinhos sem que sobre nenhum?",
+    options: [
+      "A) Não, pois 615 não é divisível por 5",
+      "B) Sim, pois 615 termina em 5",
+      "C) Não, pois 615 é par",
+      "D) Sim, pois 615 é divisível por 2"
+    ],
+    answer: "B) Sim, pois 615 termina em 5"
+  },
+  {
+    context: "Numa disputa de matemática, um aluno afirmou: 'Todo número que termina em 4 é divisível por 2 e por 3 ao mesmo tempo.'",
+    question: "Essa afirmação está correta?",
+    options: [
+      "A) Sim, pois todo número par é divisível por 3",
+      "B) Não, pois terminar em 4 só garante divisibilidade por 2",
+      "C) Sim, pois 4 é par e múltiplo de 3",
+      "D) Não, pois números terminados em 4 nunca são divisíveis"
+    ],
+    answer: "B) Não, pois terminar em 4 só garante divisibilidade por 2"
+  },
+  {
+    context: "Uma escola recebeu 2.100 lápis e quer distribuí-los em kits de 2, 3 ou 5 lápis cada, sem sobras.",
+    question: "Quais critérios de divisibilidade confirmam que 2.100 pode ser dividido igualmente por 2, 3 e 5?",
+    options: [
+      "A) Termina em par, soma dos algarismos é 3 e termina em 0",
+      "B) Termina em 5, soma dos algarismos é 10 e é ímpar",
+      "C) Termina em 1, a soma dos algarismos é 4 e termina em 2",
+      "D) Não é possível dividir por nenhum dos três"
+    ],
+    answer: "A) Termina em par, soma dos algarismos é 3 e termina em 0"
+  },
+  {
+    context: "Rafael encontrou um número misterioso: a soma dos seus algarismos é 12 e ele termina em 6.",
+    question: "Por quais dos critérios abaixo esse número é divisível?",
+    options: [
+      "A) Apenas por 5",
+      "B) Por 2 e por 3",
+      "C) Por 3 e por 5",
+      "D) Apenas por 2"
+    ],
+    answer: "B) Por 2 e por 3"
+  },
+  {
+    context: "Uma cooperativa empacotou 495 quilos de arroz em sacos de 3 kg e também em sacos de 5 kg.",
+    question: "O total de 495 kg permite embalar completamente tanto em sacos de 3 kg quanto em sacos de 5 kg?",
+    options: [
+      "A) Sim, pois 495 é divisível por 3 e por 5",
+      "B) Não, pois 495 é divisível apenas por 2",
+      "C) Sim, pois 495 é divisível por 2, 3 e 5",
+      "D) Não, 495 não é divisível por nenhum deles"
+    ],
+    answer: "A) Sim, pois 495 é divisível por 3 e por 5"
+  },
+  {
+    context: "Numa receita, uma cozinheira precisa dividir 480 gramas de farinha em partes iguais. Ela pode dividir em 2, 3 ou 5 partes?",
+    question: "Por quais números o 480 é divisível?",
+    options: [
+      "A) Apenas por 2 e 5",
+      "B) Por 2 e 3, mas não por 5",
+      "C) Por 2, 3 e 5",
+      "D) Apenas por 3"
+    ],
+    answer: "C) Por 2, 3 e 5"
+  },
+  {
+    context: "Num projeto de reciclagem, a turma separou 217 garrafas para enviar a um centro de coleta.",
+    question: "As 217 garrafas podem ser divididas igualmente em grupos de 2, de 3 ou de 5?",
+    options: [
+      "A) Podem ser divididas por 2 e por 5",
+      "B) Podem ser divididas apenas por 3",
+      "C) Não podem ser divididas por 2, 3 ou 5",
+      "D) Podem ser divididas por 2 e por 3"
+    ],
+    answer: "C) Não podem ser divididas por 2, 3 ou 5"
+  },
+  {
+    context: "A professora de Artes pediu que os alunos montassem mosaicos com peças coloridas. Cada aluno recebeu 48 peças.",
+    question: "Quantas peças poderiam ser distribuídas igualmente em 3 grupos?",
+    options: [
+      "A) Sim, pois a soma dos algarismos de 48 é 12, múltipla de 3",
+      "B) Não, pois 48 é par",
+      "C) Não, pois 48 não é divisível por 3",
+      "D) Sim, pois 48 termina em 0 ou 5"
+    ],
+    answer: "A) Sim, pois a soma dos algarismos de 48 é 12, múltipla de 3"
+  },
+  {
+    context: "Um agricultor colheu 2.345 espigas de milho. Ele quer distribuir igualmente em sacos de 5 espigas.",
+    question: "É possível distribuir as 2.345 espigas sem que sobre nenhuma? Por quê?",
+    options: [
+      "A) Não, pois 2.345 termina em 5 mas a soma dos algarismos não é múltipla de 3",
+      "B) Sim, pois 2.345 é par",
+      "C) Sim, pois 2.345 termina em 5, sendo divisível por 5",
+      "D) Não, pois 2.345 não termina em 0 nem em 5"
+    ],
+    answer: "C) Sim, pois 2.345 termina em 5, sendo divisível por 5"
+  },
+  {
+    context: "Numa festa junina, 660 bandeirinhas foram divididas em varais. A professora quer distribuir igualmente em grupos de 2, de 3 ou de 5 bandeirinhas.",
+    question: "O número 660 é divisível por 2, por 3 e por 5?",
+    options: [
+      "A) Não, apenas por 2",
+      "B) Sim, por 2, 3 e 5",
+      "C) Apenas por 3 e 5",
+      "D) Apenas por 2 e 3"
+    ],
+    answer: "B) Sim, por 2, 3 e 5"
+  }
+];
+
+/* ═══════════════════════════════════════
+   ESTADO DO QUIZ
+═══════════════════════════════════════ */
+let shuffled       = [];
+let current        = 0;
+let score          = 0;
+let answered       = false;
+let userAnswers    = [];
+
+/* ═══════════════════════════════════════
+   ELEMENTOS DOM
+═══════════════════════════════════════ */
+const counterEl     = document.getElementById("counter");
+const scoreEl       = document.getElementById("score");
+const progressBar   = document.getElementById("progressBar");
+const questionLabel = document.getElementById("questionLabel");
+const questionCtx   = document.getElementById("questionContext");
+const questionText  = document.getElementById("questionText");
+const optionsEl     = document.getElementById("options");
+const feedbackEl    = document.getElementById("feedback");
+const quizSection   = document.getElementById("quizSection");
+const resultSection = document.getElementById("resultSection");
+const finalNumber   = document.getElementById("finalNumber");
+const perfBar       = document.getElementById("performanceBar");
+const resultMsg     = document.getElementById("resultMessage");
+const gabGrid       = document.getElementById("gabaritoGrid");
+
+/* ═══════════════════════════════════════
+   UTILITÁRIOS
+═══════════════════════════════════════ */
+function shuffle(arr) {
+  return arr
+    .map(v => ({ v, k: Math.random() }))
+    .sort((a, b) => a.k - b.k)
+    .map(({ v }) => v);
+}
+
+const letters = ["A", "B", "C", "D"];
+
+/* ═══════════════════════════════════════
+   INICIAR
+═══════════════════════════════════════ */
+function startQuiz() {
+  shuffled    = shuffle(allQuestions);
+  current     = 0;
+  score       = 0;
+  answered    = false;
+  userAnswers = [];
+  quizSection.style.display   = "block";
+  resultSection.style.display = "none";
+  showQuestion();
+}
+
+/* ═══════════════════════════════════════
+   EXIBIR QUESTÃO
+═══════════════════════════════════════ */
+function showQuestion() {
+  answered = false;
+  feedbackEl.textContent = "";
+  feedbackEl.className   = "feedback";
+
+  const q = shuffled[current];
+  const shuffledOpts = shuffle(q.options);
+
+  questionLabel.textContent = `QUESTÃO ${String(current + 1).padStart(2, "0")}`;
+  questionCtx.textContent   = q.context;
+  questionText.textContent  = q.question;
+
+  optionsEl.innerHTML = "";
+  shuffledOpts.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.className = "option";
+    div.setAttribute("role", "button");
+    div.setAttribute("tabindex", "0");
+    div.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt.slice(3)}</span>`;
+
+    div.addEventListener("click",   () => select(div, opt, q.answer));
+    div.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") select(div, opt, q.answer);
+    });
+
+    optionsEl.appendChild(div);
+  });
+
+  counterEl.textContent = `Questão ${current + 1} de ${shuffled.length}`;
+  scoreEl.textContent   = `✔ Pontos: ${score}`;
+  progressBar.style.width = `${(current / shuffled.length) * 100}%`;
+}
+
+/* ═══════════════════════════════════════
+   SELECIONAR RESPOSTA
+═══════════════════════════════════════ */
+function select(selectedDiv, chosen, correct) {
+  if (answered) return;
+  answered = true;
+
+  const all = document.querySelectorAll(".option");
+  all.forEach(opt => {
+    opt.classList.add("disabled");
+    const text = "A) " + opt.querySelector("span:last-child").textContent;
+    if (text === correct || opt.querySelector("span:last-child").textContent === correct.slice(3)) {
+      opt.classList.add("correct");
+    }
+  });
+
+  const isCorrect = chosen === correct;
+
+  if (isCorrect) {
+    score++;
+    selectedDiv.classList.add("correct");
+    feedbackEl.textContent = "✅ Muito bem! Resposta correta!";
+    feedbackEl.className   = "feedback good";
+  } else {
+    selectedDiv.classList.add("wrong");
+    feedbackEl.textContent = `❌ Errou! Resposta certa: ${correct.slice(3)}`;
+    feedbackEl.className   = "feedback bad";
+  }
+
+  userAnswers.push({
+    questionNumber: current + 1,
+    context:  shuffled[current].context,
+    question: shuffled[current].question,
+    chosen:   chosen,
+    correct:  correct,
+    hit:      isCorrect
+  });
+
+  scoreEl.textContent = `✔ Pontos: ${score}`;
+
+  setTimeout(() => {
+    current++;
+    if (current < shuffled.length) {
+      showQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 1400);
+}
+
+/* ═══════════════════════════════════════
+   FINALIZAR
+═══════════════════════════════════════ */
+function finishQuiz() {
+  quizSection.style.display   = "none";
+  resultSection.style.display = "block";
+  progressBar.style.width     = "100%";
+
+  const pct = Math.round((score / shuffled.length) * 100);
+  finalNumber.textContent = `${score} / ${shuffled.length}`;
+
+  setTimeout(() => {
+    perfBar.style.width = pct + "%";
+  }, 300);
+
+  if (score >= 27) {
+    resultMsg.textContent = "🏆 Excelente! Você domina os critérios de divisibilidade. Continue assim!";
+  } else if (score >= 21) {
+    resultMsg.textContent = "🌟 Muito bom! Você está quase craque. Revise os erros e tente bater o recorde!";
+  } else if (score >= 15) {
+    resultMsg.textContent = "💪 Bom esforço! Releia as dicas e pratique mais para melhorar seu desempenho!";
+  } else {
+    resultMsg.textContent = "📚 Não desanime! Revise os critérios no gabarito abaixo e jogue novamente!";
+  }
+
+  buildGabarito();
+}
+
+/* ═══════════════════════════════════════
+   MONTAR GABARITO
+═══════════════════════════════════════ */
+function buildGabarito() {
+  gabGrid.innerHTML = "";
+  userAnswers.forEach(item => {
+    const card = document.createElement("div");
+    card.className = `gabarito-card ${item.hit ? "acerto" : "erro"}`;
+
+    const icon = item.hit ? "✅" : "❌";
+
+    card.innerHTML = `
+      <div class="g-num">${icon} Questão ${item.questionNumber}</div>
+      <div class="g-question">${item.question}</div>
+      <div class="g-answer-row">
+        <span class="g-tag ${item.hit ? "certa" : "errada"}">
+          Sua resposta: ${item.chosen.slice(3)}
+        </span>
+      </div>
+      ${!item.hit ? `
+        <div class="g-answer-row" style="margin-top:6px">
+          <span class="g-tag gabarito">
+            Gabarito: ${item.correct.slice(3)}
+          </span>
+        </div>` : ""}
+    `;
+
+    gabGrid.appendChild(card);
+  });
+}
+
+/* ═══════════════════════════════════════
+   REINICIAR
+═══════════════════════════════════════ */
+function restartQuiz() {
+  startQuiz();
+}
+
+/* ─── Iniciar ─── */
+startQuiz();
+</script>
+</body>
+</html>
